@@ -1,16 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pinstripe · Results</title><link rel="stylesheet" href="style.css"><link rel="icon" href="favicon.svg"><style>body{background:#111315}header{position:sticky;top:0;background:#111315}nav a{text-decoration:underline;text-underline-offset:4px}.results{max-width:900px}td{overflow-wrap:anywhere}@media(max-width:560px){.results td,.results th{padding:7px}}h2{margin-top:28px}.result-note{white-space:pre-wrap}summary{padding:12px 0;text-decoration:underline;cursor:pointer}#out>p{color:#bec6ce;margin-top:14px}</style></head><body><header><h1>Results</h1><nav><a data-link href="index.html">Review</a><a data-link href="./?round=first">Earlier</a></nav></header><main class="results"><button id="refresh">Refresh</button><div id="out" aria-live="polite">Loading…</div></main><script src="ballot.js?v=auto3"></script><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pinstripe · Results</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="copy.css?v=19d"><link rel="icon" href="favicon.svg"><style>body{background:#111315}header{position:sticky;top:0;background:#111315;z-index:6}#resultsBar{top:60px;z-index:4}#resultsBar button{min-height:44px}nav a{text-decoration:underline;text-underline-offset:4px}.results{max-width:900px}td{overflow-wrap:anywhere}@media(max-width:560px){.results td,.results th{padding:7px}}h2{margin-top:28px}.result-note{white-space:pre-wrap}summary{padding:12px 0;text-decoration:underline;cursor:pointer}#out>p{color:#bec6ce;margin-top:14px}#out,.result-note,.person{overflow-wrap:anywhere;min-width:0}.results table{table-layout:fixed;max-width:100%}.results th,.results td{padding:8px;overflow-wrap:anywhere}.person table th:nth-child(1){width:26%}.person table th:nth-child(2){width:24%}.results>div h2{font-size:19px}header{height:60px;display:flex;gap:8px;align-items:center;padding:6px 14px}header h1{font-size:20px}header nav{margin:0;gap:10px;font-size:13px}.results{padding:0 14px 32px}#resultsBar{top:60px}#copyResults{font-size:14px}.results p{overflow-wrap:anywhere}.results #out>p{font-size:14px}.results td,.results th{font-size:13px}.results h3{margin-bottom:3px}.results .muted{margin-top:0}@media(max-width:380px){header nav{font-size:12px;gap:6px}.results th,.results td{padding:5px}} </style></head><body><header><h1>Results</h1><nav><a data-link href="index.html">Review</a><a data-link href="./?round=second">Round 2</a><a data-link href="./?round=first">Earlier</a></nav></header><main class="results"><div id="resultsBar"><button id="refresh">Refresh</button><button id="copyResults" data-copy disabled>Copy answers</button></div><div id="out" aria-live="polite">Loading…</div></main><script src="ballot.js?v=auto3"></script><aside id="copyPanel" hidden><div class="lineCopy"><span id="copyMessage" role="status"></span><button id="dismissCopy" type="button">Close</button></div><textarea hidden readonly id="manualCopy" rows="7" aria-label="Text to copy"></textarea><button hidden id="selectCopy" type="button">Select all</button></aside><script src="copy.js?v=19d"></script><script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const groups=[['Round 2',['Roadside','Close-up','Bouquet']],['Earlier edits',['Slide 4','Fit','Portrait','Motion']]]
-function itemList(s){return s.ids||groups[1][1]}
+const groups=[['Round 3 · Duffel',['Roadside · Duffel','Bouquet · Duffel']],['Round 2',['Roadside','Close-up','Bouquet']],['Earlier edits',['Slide 4','Fit','Portrait','Motion']]]
+function itemList(s){return s.ids||groups[2][1]}
 function rowsOf(s,ids){
  return ids.map(id=>{
  let n=itemList(s).indexOf(id),v=n<0?'-':s.answers[n],note=s.notes?.[id]||''
  if(note.trim()&&v!=='X')v='F'
- return {id,v,note}
+ return {id,v,note,score:s.scores?.[id]??s.ratings?.[id]??''}
  })
 }
 function renderPerson(s,ids){
- const tr=rowsOf(s,ids).map(({id,v,note})=>'<tr><td>'+esc(id)+'</td><td>'+({K:'Keep',F:'Flag',X:'Kill'}[v]||'—')+'</td><td class="result-note">'+esc(note)+'</td></tr>').join('')
+ const tr=rowsOf(s,ids).map(({id,v,note,score})=>'<tr><td>'+esc(id)+'</td><td>'+({K:'Keep',F:'Flag',X:'Kill'}[v]||'—')+(score!==''?' · '+esc(score):'')+'</td><td class="result-note">'+esc(note)+'</td></tr>').join('')
  return '<section class="person"><h3>'+esc(s.name)+'</h3><p class="muted">'+esc(new Date(s.ts).toLocaleString('en-GB'))+'</p><table><thead><tr><th>Item</th><th>Verdict</th><th>Notes</th></tr></thead><tbody>'+tr+'</tbody></table>'+(s.overall?'<p class="result-note">'+esc(s.overall)+'</p>':'')+'</section>'
 }
 function group(title,ids,all){
@@ -25,8 +25,21 @@ function group(title,ids,all){
  for(const s of latest)for(const {id,v} of rowsOf(s,ids)){if(totals[id][v]!==undefined)totals[id][v]++}
  return '<h2>'+title+' · '+latest.length+' '+(latest.length===1?'response':'responses')+'</h2><table><thead><tr><th>Item</th><th>Keep</th><th>Flag</th><th>Kill</th></tr></thead><tbody>'+ids.map(id=>'<tr><td>'+esc(id)+'</td><td>'+totals[id].K+'</td><td>'+totals[id].F+'</td><td>'+totals[id].X+'</td></tr>').join('')+'</tbody></table>'+latest.map(s=>renderPerson(s,ids)).join('')+(history.length?'<details><summary>Earlier responses ('+history.length+')</summary>'+history.map(s=>renderPerson(s,ids)).join('')+'</details>':'')
 }
+let displayed=[]
+bindAnswerCopy(()=>{
+ const chunks=[]
+ for(const [title,ids] of groups){
+  for(const s of displayed.filter(row=>itemList(row).some(id=>ids.includes(id)))){
+   const rows=rowsOf(s,ids).map(({id,v,note,score})=>[id,({K:'Keep',F:'Flag',X:'Kill'}[v]||'—'),score!==''?'Score '+score:'',note].filter(Boolean).join(' · '))
+   chunks.push([title,s.name,new Date(s.ts).toLocaleString('en-GB'),...rows,s.overall].filter(Boolean).join('\n'))
+  }
+ }
+ return chunks.length?[CONFIG.title,...chunks].join('\n\n'):''
+})
 async function load(){try{
+ document.querySelector('#copyResults').disabled=true
  const data=await readVotes(),subs=data.submissions.slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts))
+ displayed=subs;document.querySelector('#copyResults').disabled=false
  document.querySelector('#out').innerHTML='<p>'+(remote?'Synced responses':'This device only')+' · Latest per name in each round</p>'+groups.map(([title,ids])=>group(title,ids,subs)).join('')
 }catch{document.querySelector('#out').textContent='Could not load answers. Press Refresh.'}}
 document.querySelector('#refresh').onclick=load;load();</script></body></html>

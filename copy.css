@@ -1,0 +1,9 @@
+#copyPanel[hidden],#manualCopy[hidden],#selectCopy[hidden]{display:none!important}
+#copyPanel{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:520px;width:94%;padding:12px 14px;background:#24282e;color:#fff;box-shadow:0 6px 32px #0008;border:1px solid #545d67;border-radius:10px;z-index:500;max-height:70svh;overflow:auto;line-height:1.4;font-size:16px}
+#copyPanel .lineCopy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#copyPanel button,#copyNow,#copyResults{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;min-height:44px;line-height:1.1;color:#e5efff;font-size:15px;font-weight:550;border:1px solid #475365;border-radius:7px;background:#222a36;text-decoration:none}
+#copyPanel button{flex-shrink:0}#manualCopy{background:#101215;color:white;padding:10px;margin:9px 0;font-size:16px;line-height:1.4;width:100%;border:1px solid #68717c;display:block;max-height:30svh;user-select:text;-webkit-user-select:text}
+#syncLine{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:1230px;width:93%;margin:0 auto;padding:0 0 6px}
+#syncLine #syncStatus{width:auto;flex:1;padding:0}#copyNow{font-size:14px}
+#resultsBar{display:flex;align-items:center;gap:12px;justify-content:space-between;position:sticky;top:0;background:#111315;padding:4px 0}
+@media(max-width:760px){#syncLine{width:min(92%,530px)}#copyNow{font-size:13px}#syncLine #syncStatus{font-size:12px}html{scroll-padding-top:110px}}

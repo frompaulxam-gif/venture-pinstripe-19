@@ -7,9 +7,9 @@
  const label={K:'Keep',F:'Flag',X:'Kill'}
  const blank=ids=>Object.fromEntries([...ids.map(id=>[id,['-','']]),['overall',''],['name','']])
  const has=(r,o)=>r.keys.some(k=>!same(o[k],r.empty[k]))
- const rounds=[{name:'Earlier edits',ids:['Slide 4','Fit','Portrait','Motion']},{name:'Round 2',ids:['Roadside','Close-up','Bouquet']}]
- const current=rounds[earlier?0:1]
- const other=rounds[earlier?1:0]
+ const rounds=[{name:'Earlier edits',ids:['Slide 4','Fit','Portrait','Motion']},{name:'Round 2',ids:['Roadside','Close-up','Bouquet']},{name:'Round 3 · Duffel',ids:['Roadside · Duffel','Bouquet · Duffel']}]
+ const current=rounds[['first','second','third'].indexOf(activeRound)]
+ const remaining=rounds.filter(r=>r!==current)
  let problem=false,confirmed=false,busy=false,queued=false,timer,retry=0,failed=false
  const digest=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(n=>n.toString(16).padStart(2,'0')).join('')
  const linkTag=remote?await digest('pinstripe19 drafts '+accessKey):''
@@ -37,7 +37,7 @@
   store(r.key,pack(r,r.j.fields))
  }
  function start(r,i){
-  r.key=prefix+(i?':round2':'')
+  r.key=prefix+['',':round2',':duffel'][i]
   r.empty=blank(r.ids);r.keys=Object.keys(r.empty)
   const old=get(r.key)
   const history=get(prefix+':submissions')
@@ -70,13 +70,13 @@
   else if(!navigator.onLine||failed)s=problem?'Sync unavailable. Keep this tab open.':dirty()?'Saved on this device · retrying sync':'Sync unavailable · retrying'
   else if(conflicts())s='Newer answers found · check saved drafts below'
   else if(dirty()||busy&&!confirmed)s=problem?'Syncing · keep this tab open':dirty()?'Saved on this device · syncing…':'Checking saved answers…'
-  else if(confirmed){s=rounds.some(r=>has(r,r.j.fields)||r.j.id)?'Saved online':'Auto-save on';tone='ok';if(problem)s+=' · device storage unavailable'}
+  else if(confirmed){s=(has(current,current.j.fields)||current.j.id)?'Saved online':'Auto-save on';tone='ok';if(problem)s+=' · device storage unavailable'}
   else s='Checking saved answers…'
   text('syncStatus',s);by('syncStatus').dataset.tone=tone
   text('status',s)
   const bar=by('draft');bar.replaceChildren()
-  if(Object.keys(other.j.conflicts).length){
-   const a=document.createElement('a');a.href=(earlier?'./':'?round=first')+linked;a.textContent='Check a draft in '+other.name
+  for(const other of remaining)if(Object.keys(other.j.conflicts).length){
+   const a=document.createElement('a');a.href=['?round=first','?round=second','./'][rounds.indexOf(other)]+linked;a.textContent='Check a draft in '+other.name
    bar.append(a)
   }
   for(const [k,draft] of Object.entries(current.j.conflicts)){
@@ -96,7 +96,7 @@
   }
   bar.hidden=!bar.childNodes.length
  }
- const boxes=[...document.querySelectorAll(earlier?'.first [data-id]':'.second [data-id]')]
+ const boxes=[...document.querySelectorAll('.'+activeRound+' [data-id]')]
  function paint(){
   const o=current.j.fields
   for(const box of boxes){
@@ -122,12 +122,13 @@
   const t=box.querySelector('textarea');t.oninput=()=>change(k,[current.j.fields[k][0],t.value])
  }
  for(const k of ['overall','name'])by(k).oninput=()=>change(k,by(k).value)
- by('copy').onclick=async()=>{
+ bindAnswerCopy(()=>{
   const f=current.j.fields
-  const message=[CONFIG.title,current.name,f.name,...current.ids.map(id=>[id,label[verdict(f[id])]||'—',f[id][1]].filter(Boolean).join(' · ')),f.overall].join('\n')
-  try{await navigator.clipboard.writeText(message);text('status','Answers copied.');by('fallback').hidden=true}
-  catch{by('fallback').value=message;by('fallback').hidden=false;by('fallback').select()}
- }
+  const message=[CONFIG.title,current.name,f.name,...current.ids.map(id=>[id,label[verdict(f[id])]||'—',current.j.scores?.[id]!=null?'Score '+current.j.scores[id]:'',f[id][1]].filter(Boolean).join(' · ')),f.overall].join('\n')
+  const pending=Object.entries(current.j.conflicts).map(([k,v])=>'Unsent draft · '+k+' · '+(Array.isArray(v)?[label[verdict(v)]||'—',v[1]].join(' · '):v))
+  return [message,...pending].join('\n')
+ })
+ document.querySelectorAll('[data-copy]').forEach(b=>b.disabled=false)
  function find(r,d){
   const replaced=new Set(d.submissions.map(s=>s.previousSubmission).filter(Boolean))
   const matches=d.submissions.filter(row=>relevant(r,row)&&!replaced.has(row.ts))
@@ -143,6 +144,7 @@
   const saved=canonical(r,decode(r,record||{}))
   const fields=canonical(r,j.fields)
   if(record?.responseId)j.id=record.responseId
+  if(record)j.scores=record.scores||record.ratings||{}
   for(const k of r.keys){
    if(!j.dirty[k]){
     if(!same(fields[k],saved[k]))j.fields[k]=copy(saved[k])
