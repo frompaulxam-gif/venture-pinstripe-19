@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pinstripe · Results</title><link rel="stylesheet" href="style.css"><link rel="icon" href="favicon.svg"><style>body{background:#111315}header{position:sticky;top:0;background:#111315}nav a{text-decoration:underline;text-underline-offset:4px}.results{max-width:900px}td{overflow-wrap:anywhere}@media(max-width:560px){.results td,.results th{padding:7px}}h2{margin-top:28px}.result-note{white-space:pre-wrap}summary{padding:12px 0;text-decoration:underline;cursor:pointer}#out>p{color:#bec6ce;margin-top:14px}</style></head><body><header><h1>Results</h1><nav><a data-link href="index.html">Review</a><a data-link href="./?round=first">Earlier</a></nav></header><main class="results"><button id="refresh">Refresh</button><div id="out" aria-live="polite">Loading…</div></main><script src="ballot.js"></script><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pinstripe · Results</title><link rel="stylesheet" href="style.css"><link rel="icon" href="favicon.svg"><style>body{background:#111315}header{position:sticky;top:0;background:#111315}nav a{text-decoration:underline;text-underline-offset:4px}.results{max-width:900px}td{overflow-wrap:anywhere}@media(max-width:560px){.results td,.results th{padding:7px}}h2{margin-top:28px}.result-note{white-space:pre-wrap}summary{padding:12px 0;text-decoration:underline;cursor:pointer}#out>p{color:#bec6ce;margin-top:14px}</style></head><body><header><h1>Results</h1><nav><a data-link href="index.html">Review</a><a data-link href="./?round=first">Earlier</a></nav></header><main class="results"><button id="refresh">Refresh</button><div id="out" aria-live="polite">Loading…</div></main><script src="ballot.js?v=auto3"></script><script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=[['Round 2',['Roadside','Close-up','Bouquet']],['Earlier edits',['Slide 4','Fit','Portrait','Motion']]]
 function itemList(s){return s.ids||groups[1][1]}
@@ -14,10 +14,10 @@ function renderPerson(s,ids){
  return '<section class="person"><h3>'+esc(s.name)+'</h3><p class="muted">'+esc(new Date(s.ts).toLocaleString('en-GB'))+'</p><table><thead><tr><th>Item</th><th>Verdict</th><th>Notes</th></tr></thead><tbody>'+tr+'</tbody></table>'+(s.overall?'<p class="result-note">'+esc(s.overall)+'</p>':'')+'</section>'
 }
 function group(title,ids,all){
- let seen=new Set(),latest=[],history=[]
+ let seen=new Set(),latest=[],history=[];const replaced=new Set(all.map(s=>s.previousSubmission).filter(Boolean))
  for(const s of all.filter(s=>itemList(s).some(id=>ids.includes(id)))){
  const who=(s.name||'Anonymous').toLowerCase().trim()
- if(seen.has(who))history.push(s)
+ if(replaced.has(s.ts)||seen.has(who))history.push(s)
  else latest.push(s)
  seen.add(who)
  }

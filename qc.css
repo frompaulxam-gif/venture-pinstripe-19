@@ -20,3 +20,8 @@ nav .switch{color:#c5dbff}nav .menu hr{border:0;border-top:1px solid #50555f}#ju
 @media(max-width:760px){.roundline{margin:15px 0 20px;justify-content:space-between}#revised .grid section{max-width:min(41svh,100%);margin-left:auto;margin-right:auto}#revised .grid h2{margin-bottom:8px}#revised .grid section+section{margin-top:16px}#revised .grid .files{font-size:14px}nav{gap:6px;font-size:13px}.why{margin-top:3px}}
 @media(max-width:380px){nav{font-size:12px;gap:4px;width:96%}nav a{letter-spacing:-.02em}.grid small{font-size:12px}}
 @media(max-height:635px) and (min-width:761px){#revised .grid section{max-width:none}#revised .grid{max-width:950px}}
+
+html{scroll-padding-top:98px}
+#syncStatus{margin:auto;width:93%;max-width:1230px;padding:0 0 8px;font-size:13px;line-height:1.35;color:#ffcf8b}#syncStatus[data-tone=ok]{color:#aed8c1}
+#draft{font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}#draft button{padding:10px 18px 10px 0}#draft div{border-bottom:1px solid #484549;padding:8px 0}#draft p{color:#d7dbe2}nav{min-height:44px}
+@media(max-width:760px){#syncStatus{width:min(92%,530px);font-size:12px}html{scroll-padding-top:93px}}
